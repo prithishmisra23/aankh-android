@@ -1,0 +1,8 @@
+<resources>
+    <!-- Compose draws the UI; this theme only styles the window before Compose starts. -->
+    <style name="Theme.Aankh" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/aankh_background</item>
+        <item name="android:statusBarColor">@color/aankh_teal</item>
+        <item name="android:navigationBarColor">@color/aankh_background</item>
+    </style>
+</resources>

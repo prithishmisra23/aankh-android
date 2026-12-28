@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Simple eye mark, drawn inside the 108dp adaptive-icon canvas (safe zone 66dp). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M22,54 C34,36 46,30 54,30 C62,30 74,36 86,54 C74,72 62,78 54,78 C46,78 34,72 22,54 Z" />
+    <path
+        android:fillColor="#0B6E69"
+        android:pathData="M54,38 A16,16 0 1,0 54.01,38 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,46 A8,8 0 1,0 54.01,46 Z" />
+</vector>
