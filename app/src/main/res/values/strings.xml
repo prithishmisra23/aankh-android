@@ -1,4 +1,14 @@
 <resources>
     <string name="app_name">Aankh</string>
     <string name="home_tagline">Screen distance guard</string>
+
+    <!-- Camera permission flow -->
+    <string name="permission_title">Aankh needs the camera</string>
+    <string name="permission_body">Aankh watches your face through the front camera to tell when the screen is too close. Frames are read in memory and never saved or sent anywhere.</string>
+    <string name="permission_allow">Allow camera</string>
+    <string name="permission_denied_title">Camera access is off</string>
+    <string name="permission_denied_body">Aankh cannot check your distance without the camera. You can allow it again to continue.</string>
+    <string name="permission_denied_settings_body">Camera access is blocked for Aankh. Open Settings, turn Camera on, then come back.</string>
+    <string name="permission_open_settings">Open settings</string>
+    <string name="permission_not_now">Not now</string>
 </resources>
