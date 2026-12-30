@@ -10,5 +10,4 @@
     <string name="permission_denied_body">Aankh cannot check your distance without the camera. You can allow it again to continue.</string>
     <string name="permission_denied_settings_body">Camera access is blocked for Aankh. Open Settings, turn Camera on, then come back.</string>
     <string name="permission_open_settings">Open settings</string>
-    <string name="permission_not_now">Not now</string>
 </resources>
