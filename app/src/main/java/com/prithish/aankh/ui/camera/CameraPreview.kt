@@ -34,6 +34,8 @@ fun CameraPreview(
     val currentOnError by rememberUpdatedState(onError)
     val previewView = remember {
         PreviewView(context).apply {
+            // Crop the middle of the frame so the preview fills the screen.
+            scaleType = PreviewView.ScaleType.FILL_CENTER
             // COMPATIBLE works on every device, including emulators.
             implementationMode = PreviewView.ImplementationMode.COMPATIBLE
         }
