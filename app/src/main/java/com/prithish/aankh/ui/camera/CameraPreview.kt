@@ -34,17 +34,19 @@ fun CameraPreview(modifier: Modifier = Modifier) {
     DisposableEffect(lifecycleOwner) {
         val cameraProviderFuture = ProcessCameraProvider.getInstance(context)
         val executor = ContextCompat.getMainExecutor(context)
+        var cameraProvider: ProcessCameraProvider? = null
 
         cameraProviderFuture.addListener(
             {
-                val cameraProvider = cameraProviderFuture.get()
+                val provider = cameraProviderFuture.get()
+                cameraProvider = provider
 
                 val preview = Preview.Builder().build().also {
                     it.setSurfaceProvider(previewView.surfaceProvider)
                 }
 
-                cameraProvider.unbindAll()
-                cameraProvider.bindToLifecycle(
+                provider.unbindAll()
+                provider.bindToLifecycle(
                     lifecycleOwner,
                     CameraSelector.DEFAULT_FRONT_CAMERA,
                     preview
@@ -53,7 +55,8 @@ fun CameraPreview(modifier: Modifier = Modifier) {
             executor
         )
 
-        onDispose { }
+        // Leaving the screen (or pausing) must let go of the camera.
+        onDispose { cameraProvider?.unbindAll() }
     }
 
     AndroidView(
