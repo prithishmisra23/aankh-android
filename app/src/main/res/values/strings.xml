@@ -15,4 +15,7 @@
     <string name="camera_error_title">Camera could not start</string>
     <string name="camera_error_body">Close any other app that is using the camera, then try again.</string>
     <string name="camera_error_retry">Try again</string>
+
+    <!-- Face detection -->
+    <string name="face_detected">Face detected</string>
 </resources>
