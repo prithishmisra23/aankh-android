@@ -25,23 +25,36 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.prithish.aankh.R
 import com.prithish.aankh.ui.camera.CameraPreview
+import com.prithish.aankh.ui.face.FaceBoxOverlay
+import com.prithish.aankh.ui.face.FaceFrame
 
 /**
- * Home screen: the front camera preview fills the screen.
- * The distance guard is drawn over this preview in later steps.
+ * Home screen: the front camera preview fills the screen, with a box drawn
+ * over every face the detector finds. The distance guard builds on this in later steps.
  */
 @Composable
 fun HomeScreen(modifier: Modifier = Modifier) {
     var cameraFailed by remember { mutableStateOf(false) }
     var attempt by remember { mutableIntStateOf(0) }
+    var faceFrame by remember { mutableStateOf<FaceFrame?>(null) }
 
     Box(modifier = modifier.fillMaxSize()) {
         key(attempt) {
             CameraPreview(
                 modifier = Modifier.fillMaxSize(),
-                onError = { cameraFailed = true }
+                onError = {
+                    cameraFailed = true
+                    faceFrame = null
+                },
+                onFaces = { frame -> faceFrame = frame }
             )
         }
+
+        // One box per face, over the preview; empty when no face is in view.
+        FaceBoxOverlay(
+            frame = faceFrame,
+            modifier = Modifier.fillMaxSize()
+        )
 
         // The Aankh name, over the preview.
         Text(
