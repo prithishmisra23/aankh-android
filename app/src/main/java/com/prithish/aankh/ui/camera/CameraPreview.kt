@@ -3,6 +3,8 @@ package com.prithish.aankh.ui.camera
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.Preview
+import androidx.camera.core.resolutionselector.AspectRatioStrategy
+import androidx.camera.core.resolutionselector.ResolutionSelector
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.compose.runtime.Composable
@@ -19,6 +21,15 @@ import com.prithish.aankh.ui.face.FaceAnalyzer
 import com.prithish.aankh.ui.face.FaceFrame
 import com.prithish.aankh.ui.face.aankhFaceDetector
 import java.util.concurrent.Executors
+
+/**
+ * Preview and analysis must share one aspect ratio: the face box is mapped onto
+ * the view assuming the preview shows exactly the analysed frame. 4:3 is the
+ * ratio nearly every front camera supports.
+ */
+private val FaceFrameResolution: ResolutionSelector = ResolutionSelector.Builder()
+    .setAspectRatioStrategy(AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY)
+    .build()
 
 /**
  * The front camera preview, drawn by CameraX in a [PreviewView].
@@ -66,6 +77,7 @@ fun CameraPreview(
                     cameraProvider = provider
 
                     val preview = Preview.Builder()
+                        .setResolutionSelector(FaceFrameResolution)
                         .build()
                         .also { preview ->
                             preview.setSurfaceProvider(previewView.surfaceProvider)
@@ -74,6 +86,7 @@ fun CameraPreview(
                     // KEEP_ONLY_LATEST drops a frame the detector has not reached yet,
                     // so analysis never builds up a queue behind the camera.
                     val analysis = ImageAnalysis.Builder()
+                        .setResolutionSelector(FaceFrameResolution)
                         .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
                         .build()
                     analysis.setAnalyzer(analysisExecutor, analyzer)
