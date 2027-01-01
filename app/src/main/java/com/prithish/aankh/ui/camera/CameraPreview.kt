@@ -1,6 +1,7 @@
 package com.prithish.aankh.ui.camera
 
 import androidx.camera.core.CameraSelector
+import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
@@ -14,6 +15,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.prithish.aankh.ui.face.FaceAnalyzer
+import com.prithish.aankh.ui.face.FaceFrame
+import com.prithish.aankh.ui.face.aankhFaceDetector
+import java.util.concurrent.Executors
 
 /**
  * The front camera preview, drawn by CameraX in a [PreviewView].
@@ -21,17 +26,21 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
  *
  * The preview is bound to the current lifecycle owner, so CameraX opens the
  * camera when the screen starts and closes it when the screen pauses.
+ * Each frame also goes to ML Kit face detection; [onFaces] is called with the
+ * faces of every analysed frame, and with null when the camera stops.
  * [onError] is called when the front camera cannot be opened (busy, no front
  * camera, permission lost); the preview stays black in that case.
  */
 @Composable
 fun CameraPreview(
     modifier: Modifier = Modifier,
-    onError: (Throwable) -> Unit = {}
+    onError: (Throwable) -> Unit = {},
+    onFaces: (FaceFrame?) -> Unit = {}
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val currentOnError by rememberUpdatedState(onError)
+    val currentOnFaces by rememberUpdatedState(onFaces)
     val previewView = remember {
         PreviewView(context).apply {
             // Crop the middle of the frame so the preview fills the screen.
@@ -43,7 +52,11 @@ fun CameraPreview(
 
     DisposableEffect(lifecycleOwner) {
         val cameraProviderFuture = ProcessCameraProvider.getInstance(context)
-        val executor = ContextCompat.getMainExecutor(context)
+        val mainExecutor = ContextCompat.getMainExecutor(context)
+        // One background thread for analysis keeps frame work off the UI thread.
+        val analysisExecutor = Executors.newSingleThreadExecutor()
+        val detector = aankhFaceDetector()
+        val analyzer = FaceAnalyzer(detector) { frame -> currentOnFaces(frame) }
         var cameraProvider: ProcessCameraProvider? = null
 
         cameraProviderFuture.addListener(
@@ -52,25 +65,40 @@ fun CameraPreview(
                     val provider = cameraProviderFuture.get()
                     cameraProvider = provider
 
-                    val preview = Preview.Builder().build().also {
-                        it.setSurfaceProvider(previewView.surfaceProvider)
-                    }
+                    val preview = Preview.Builder()
+                        .build()
+                        .also { preview ->
+                            preview.setSurfaceProvider(previewView.surfaceProvider)
+                        }
+
+                    // KEEP_ONLY_LATEST drops a frame the detector has not reached yet,
+                    // so analysis never builds up a queue behind the camera.
+                    val analysis = ImageAnalysis.Builder()
+                        .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+                        .build()
+                    analysis.setAnalyzer(analysisExecutor, analyzer)
 
                     provider.unbindAll()
                     provider.bindToLifecycle(
                         lifecycleOwner,
                         CameraSelector.DEFAULT_FRONT_CAMERA,
-                        preview
+                        preview,
+                        analysis
                     )
                 } catch (error: Exception) {
                     currentOnError(error)
                 }
             },
-            executor
+            mainExecutor
         )
 
-        // Leaving the screen (or pausing) must let go of the camera.
-        onDispose { cameraProvider?.unbindAll() }
+        // Leaving the screen (or pausing) must let go of the camera, the detector and the thread.
+        onDispose {
+            cameraProvider?.unbindAll()
+            analysisExecutor.shutdown()
+            detector.close()
+            currentOnFaces(null)
+        }
     }
 
     AndroidView(
