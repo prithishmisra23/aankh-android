@@ -1,5 +1,6 @@
 package com.prithish.aankh.distance
 
+import com.prithish.aankh.ui.face.FaceBox
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -47,5 +48,33 @@ class DistanceEstimateTest {
     @Test
     fun `an infinite width reads as no distance`() {
         assertEquals(Float.POSITIVE_INFINITY, distanceCm(Float.POSITIVE_INFINITY, calibration), 0f)
+    }
+
+    @Test
+    fun `a half width face box on a 720 px frame is 46 cm away`() {
+        // Box 0.25 to 0.75 of the frame: 0.5 * 720 = 360 px, and 16800 / 360 = 46.7 cm.
+        val face = FaceBox(left = 0.25f, top = 0.2f, right = 0.75f, bottom = 0.8f)
+
+        assertEquals(46.67f, distanceCm(face, frameWidthPx = 720f, calibration = calibration), 0.01f)
+    }
+
+    @Test
+    fun `the face box overload agrees with the pixel width function`() {
+        val face = FaceBox(left = 0.1f, top = 0.2f, right = 0.4f, bottom = 0.6f)
+
+        assertEquals(
+            distanceCm(0.3f * 1080f, calibration),
+            distanceCm(face, frameWidthPx = 1080f, calibration = calibration),
+            0.001f
+        )
+    }
+
+    @Test
+    fun `a box with no width or an unknown frame width reads as no distance`() {
+        val empty = FaceBox(left = 0.5f, top = 0.2f, right = 0.5f, bottom = 0.8f)
+        val face = FaceBox(left = 0.25f, top = 0.2f, right = 0.75f, bottom = 0.8f)
+
+        assertEquals(Float.POSITIVE_INFINITY, distanceCm(empty, 720f, calibration), 0f)
+        assertEquals(Float.POSITIVE_INFINITY, distanceCm(face, 0f, calibration), 0f)
     }
 }
