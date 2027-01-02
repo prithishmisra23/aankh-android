@@ -31,4 +31,21 @@ class DistanceEstimateTest {
     fun `a small face far from the camera is far away`() {
         assertEquals(80f, distanceCm(210f, calibration), 0.01f)
     }
+
+    @Test
+    fun `a zero width face reads as no distance, not as zero centimetres`() {
+        // A collapsed box is a detector miss, not a face pressed against the screen.
+        assertEquals(Float.POSITIVE_INFINITY, distanceCm(0f, calibration), 0f)
+    }
+
+    @Test
+    fun `a negative or unset width reads as no distance`() {
+        assertEquals(Float.POSITIVE_INFINITY, distanceCm(-12f, calibration), 0f)
+        assertEquals(Float.POSITIVE_INFINITY, distanceCm(Float.NaN, calibration), 0f)
+    }
+
+    @Test
+    fun `an infinite width reads as no distance`() {
+        assertEquals(Float.POSITIVE_INFINITY, distanceCm(Float.POSITIVE_INFINITY, calibration), 0f)
+    }
 }
