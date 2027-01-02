@@ -43,5 +43,21 @@ data class Calibration(val pxCm: Float) {
 
             return Calibration(focalLengthPx * faceWidthCm)
         }
+
+        /**
+         * Build a calibration from a face measured at a distance the user can
+         * state, as the calibration screen does: hold the phone at arm's length
+         * and say how far that is. A 420 px face at 40 cm gives 16800 px-cm.
+         */
+        fun fromKnownDistance(faceWidthPx: Float, distanceCm: Float): Calibration {
+            require(faceWidthPx > 0f && faceWidthPx.isFinite()) {
+                "faceWidthPx must be positive, was $faceWidthPx"
+            }
+            require(distanceCm > 0f && distanceCm.isFinite()) {
+                "distanceCm must be positive, was $distanceCm"
+            }
+
+            return Calibration(faceWidthPx * distanceCm)
+        }
     }
 }
